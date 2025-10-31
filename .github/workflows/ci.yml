@@ -1,0 +1,129 @@
+name: CI/CD
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["main"]
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+  VITE_RELEASE_VERSION: ${{ github.sha }}
+  VITE_ENVIRONMENT: production
+  VITE_RELEASED_AT: ${{ github.event.head_commit.timestamp || '' }}
+  VITE_MIXPANEL_PROJECT_TOKEN: ${{ secrets.VITE_MIXPANEL_PROJECT_TOKEN }}
+  VITE_MIXPANEL_USE_TUNNEL: true
+  VITE_SENTRY_USE_TUNNEL: true
+  SENTRY_ORG: denstacks
+  SENTRY_PROJECT: den-stacks
+  SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+jobs:
+  lint:
+    name: Lint & Typecheck
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: "npm"
+      - run: npm ci
+      - name: Generate Version File
+        run: echo "export const VITE_RELEASE_VERSION = '${{ github.sha }}';" > functions/api/version.ts
+      - run: npm run lint
+      - run: npm run typecheck
+
+  test:
+    name: Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: "npm"
+      - run: npm ci
+      - name: Generate Version File
+        run: echo "export const VITE_RELEASE_VERSION = '${{ github.sha }}';" > functions/api/version.ts
+      - run: npm run test
+
+  build-frontend:
+    name: Build Frontend
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: "npm"
+      - run: npm ci
+      - name: Generate Version File
+        run: echo "export const VITE_RELEASE_VERSION = '${{ github.sha }}';" > functions/api/version.ts
+      - run: npm run build:frontend
+      - name: Upload Frontend Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-frontend
+          path: dist
+          retention-days: 1
+
+  build-functions:
+    name: Build Functions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: "npm"
+      - run: npm ci
+      - name: Generate Version File
+        run: echo "export const VITE_RELEASE_VERSION = '${{ github.sha }}';" > functions/api/version.ts
+      - run: npm run build:functions
+      - name: Upload Functions Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dist-functions
+          path: dist-functions
+          retention-days: 1
+
+  deploy:
+    name: Deploy
+    needs: [lint, test, build-frontend, build-functions]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: "npm"
+      - run: npm ci
+      - name: Download Frontend Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-frontend
+          path: dist
+      - name: Download Functions Artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dist-functions
+          path: dist-functions
+      - name: Prepare for deployment
+        run: |
+          # Move the pre-bundled worker into the static assets directory
+          # Wrangler's build command outputs 'index.js', but Pages expects '_worker.js' for the final bundle
+          cp dist-functions/index.js dist/_worker.js
+          # Remove the source functions to prevent Wrangler from attempting a re-build
+          rm -rf functions
+      - name: Upload Function Sourcemaps
+        run: |
+          npx @sentry/cli sourcemaps upload \
+            --org $SENTRY_ORG \
+            --project $SENTRY_PROJECT \
+            --release $VITE_RELEASE_VERSION \
+            dist-functions
+      - name: Deploy to Cloudflare Pages
+        run: npm run deploy

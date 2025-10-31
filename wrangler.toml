@@ -1,0 +1,18 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "mybookreview"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-12-14"
+
+# Sentry and global configuration
+compatibility_flags = ["nodejs_compat"]
+version_metadata = { binding = "CF_VERSION_METADATA" }
+upload_source_maps = true
+
+[[kv_namespaces]]
+binding = "cross_device_sync"
+id = "8170763793674f0a8a5503c9e929a877"
+
+[[kv_namespaces]]
+binding = "goodreads"
+id = "43a40dc10f554f42a2e70a30ba2f20cf"
+

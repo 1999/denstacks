@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@plugin "@tailwindcss/forms";
+@plugin "@tailwindcss/typography";
+
+@theme {
+  --font-sans: "Inter", "system-ui", "sans-serif";
+  --font-serif: "Georgia", "serif";
+
+  --animate-fade-in: fadeIn 0.5s ease-out;
+
+  @keyframes fadeIn {
+    0% {
+      opacity: 0;
+    }
+    100% {
+      opacity: 1;
+    }
+  }
+
+  /* Warm library theme */
+  --color-library-burgundy-50: #fdf4f4;
+  --color-library-burgundy-100: #fbe8e8;
+  --color-library-burgundy-200: #f6d5d5;
+  --color-library-burgundy-300: #efb5b5;
+  --color-library-burgundy-400: #e58a8a;
+  --color-library-burgundy-500: #d66363;
+  --color-library-burgundy-600: #c24848;
+  --color-library-burgundy-700: #a23939;
+  --color-library-burgundy-800: #873333;
+  --color-library-burgundy-900: #6b2929;
+
+  --color-library-brown-50: #faf8f5;
+  --color-library-brown-100: #f5f0e8;
+  --color-library-brown-200: #e9ddc9;
+  --color-library-brown-300: #dbc5a1;
+  --color-library-brown-400: #cda978;
+  --color-library-brown-500: #b8895a;
+  --color-library-brown-600: #a3734e;
+  --color-library-brown-700: #875d42;
+  --color-library-brown-800: #6e4d39;
+  --color-library-brown-900: #5a4030;
+
+  --color-library-cream-50: #fdfcfa;
+  --color-library-cream-100: #faf8f2;
+  --color-library-cream-200: #f5f1e6;
+  --color-library-cream-300: #ebe3d0;
+  --color-library-cream-400: #dfd3b8;
+  --color-library-cream-500: #cbb89a;
+  --color-library-cream-600: #b39d7f;
+  --color-library-cream-700: #93806a;
+  --color-library-cream-800: #796958;
+  --color-library-cream-900: #635649;
+
+  --color-library-sage-50: #f6f7f6;
+  --color-library-sage-100: #e3e7e3;
+  --color-library-sage-200: #c7cfc7;
+  --color-library-sage-300: #a3afa3;
+  --color-library-sage-400: #7f8d7f;
+  --color-library-sage-500: #637163;
+  --color-library-sage-600: #4e5a4e;
+  --color-library-sage-700: #414941;
+  --color-library-sage-800: #373d37;
+  --color-library-sage-900: #2f332f;
+}
+
+@layer base {
+  button {
+    cursor: pointer;
+  }
+
+  h1 {
+    @apply text-library-brown-900 font-serif text-3xl font-bold tracking-tight md:text-4xl;
+  }
+}

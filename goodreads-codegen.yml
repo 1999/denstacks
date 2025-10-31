@@ -1,0 +1,24 @@
+overwrite: true
+schema:
+  - https://kxbwmqov6jgg3daaamb744ycu4.appsync-api.us-east-1.amazonaws.com/graphql:
+      headers:
+        Authorization: "${GOODREADS_JWT}"
+        Origin: "https://www.goodreads.com"
+        Referer: "https://www.goodreads.com/"
+generates:
+  src/types/goodreads-schema.ts:
+    plugins:
+      - "typescript"
+    config:
+      enumsAsTypes: true
+  src/types/goodreads-operations.ts:
+    preset: import-types
+    presetConfig:
+      typesPath: ./goodreads-schema
+    plugins:
+      - "typescript-operations"
+    config:
+      enumsAsTypes: true
+  ./goodreads-schema.graphql:
+    plugins:
+      - "schema-ast"
